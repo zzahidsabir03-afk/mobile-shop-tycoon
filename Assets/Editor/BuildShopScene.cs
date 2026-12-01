@@ -44,6 +44,11 @@ public static class BuildShopScene
         AssetDatabase.Refresh();
         foreach (string f in Directory.GetFiles(ArtDir, "*.png"))
             SetSpriteImport("Assets/Art/" + Path.GetFileName(f));
+        // shop-bg5 is the whole shop; its WebGL-compressed form renders as a
+        // red blur in the player (verified in the cloud browser and locally),
+        // so force it uncompressed (RGBA32) on WebGL. The Editor capture is
+        // unaffected (it uses the raw texture either way).
+        SetWebGLUncompressed("Assets/Art/shop-bg5.png");
         AssetDatabase.Refresh();
 
         _spriteShader = GetSpriteShader();
@@ -128,6 +133,13 @@ public static class BuildShopScene
         mgr.CustomerStudentSprite = LoadSprite("Assets/Art/customer-student.png");
         mgr.CustomerUncleSprite = LoadSprite("Assets/Art/customer-uncle.png");
         mgr.CoinSprite = LoadSprite("Assets/Art/coin.png");
+        // Shelf accessory sprites (were never assigned: all four were
+        // fileID 0 in the scene, so the shelf items rendered invisible and
+        // ShopManager logged "shelf sprite missing" for each).
+        mgr.ItemChargerSprite = LoadSprite("Assets/Art/item-charger2.png");
+        mgr.ItemCableSprite = LoadSprite("Assets/Art/item-cable2.png");
+        mgr.ItemCaseSprite = LoadSprite("Assets/Art/item-case2.png");
+        mgr.ItemEarbudsSprite = LoadSprite("Assets/Art/item-earbuds2.png");
         mgr.DoorPos = doorPos.transform;
         mgr.ShelfPos = shelfPos.transform;
         mgr.CounterPos = counterPos.transform;
@@ -287,6 +299,29 @@ public static class BuildShopScene
         }
         Debug.Log("BUILD_SHOP_SCENE sprite shader=" + shader.name);
         return shader;
+    }
+
+    // The Library import for shop-bg5 went bad (repeated target switches +
+    // restarts + "Corrupted Library Detected"); the large texture renders as
+    // a solid red (149,0,0) fallback under software GL in BOTH the Editor
+    // and the WebGL player, and the WebGL-only RGBA32 fix did NOT help.
+    // So force RGBA32 Uncompressed on EVERY platform (Default, Standalone,
+    // WebGL), and delete the Library import cache so it reimports clean.
+    static void SetWebGLUncompressed(string path)
+    {
+        var ti = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (ti == null) return;
+        foreach (string platform in new string[] { "Default", "Standalone", "WebGL" })
+        {
+            var ps = ti.GetPlatformTextureSettings(platform);
+            ps.overridden = true;
+            ps.format = TextureImporterFormat.RGBA32;
+            ps.textureCompression = TextureImporterCompression.Uncompressed;
+            ps.maxTextureSize = 2048;
+            ti.SetPlatformTextureSettings(ps);
+        }
+        ti.SaveAndReimport();
+        Debug.Log("BUILD_SHOP_SCENE uncompressed all platforms: " + path);
     }
 
     static void SetSpriteImport(string path)
