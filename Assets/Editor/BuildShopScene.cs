@@ -17,7 +17,15 @@ public static class BuildShopScene
 {
     const string ArtDir = "Assets/Art";
     static Font _arial;
-    static Material _spriteMat;
+    // One material instance per SpriteRenderer. A single shared material
+    // makes the batcher sample one texture for every sprite (all sprites
+    // render as the same image). Never share a sprite material.
+    static Shader _spriteShader;
+
+    static Material NewSpriteMaterial()
+    {
+        return new Material(_spriteShader);
+    }
 
     public static void Build()
     {
@@ -30,7 +38,7 @@ public static class BuildShopScene
             SetSpriteImport("Assets/Art/" + Path.GetFileName(f));
         AssetDatabase.Refresh();
 
-        _spriteMat = GetOrCreateSpriteMaterial();
+        _spriteShader = GetSpriteShader();
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -57,7 +65,7 @@ public static class BuildShopScene
         var bgSr = bgGo.AddComponent<SpriteRenderer>();
         bgSr.sprite = LoadSprite("Assets/Art/shop-bg.png");
         bgSr.sortingOrder = 0;
-        bgSr.sharedMaterial = _spriteMat;
+        bgSr.sharedMaterial = NewSpriteMaterial();
         bgGo.transform.localScale = Vector3.one * 0.868f;
 
         // Counter-front strip (pixel-identical copy of the counter region)
@@ -68,14 +76,14 @@ public static class BuildShopScene
         var stripSr = stripGo.AddComponent<SpriteRenderer>();
         stripSr.sprite = LoadSprite("Assets/Art/counter-front2.png");
         stripSr.sortingOrder = 2;
-        stripSr.sharedMaterial = _spriteMat;
+        stripSr.sharedMaterial = NewSpriteMaterial();
 
         // ---------- Shopkeeper (behind the counter) ----------
         var keeperGo = new GameObject("Shopkeeper");
         var keeperSr = keeperGo.AddComponent<SpriteRenderer>();
         keeperSr.sprite = LoadSprite("Assets/Art/shopkeeper.png");
         keeperSr.sortingOrder = 1;
-        keeperSr.sharedMaterial = _spriteMat;
+        keeperSr.sharedMaterial = NewSpriteMaterial();
         keeperGo.transform.position = new Vector3(1.0f, -0.8f, 0f);
         keeperGo.transform.localScale = Vector3.one * 0.36f;
 
@@ -91,7 +99,7 @@ public static class BuildShopScene
             var sr = itemGo.AddComponent<SpriteRenderer>();
             sr.sprite = LoadSprite("Assets/Art/" + itemFiles[i]);
             sr.sortingOrder = 3;
-            sr.sharedMaterial = _spriteMat;
+            sr.sharedMaterial = NewSpriteMaterial();
             itemGo.transform.position = new Vector3(itemX[i], -0.72f, 0f);
             itemGo.transform.localScale = Vector3.one * 0.12f;
             shelfObjects[i] = itemGo;
@@ -121,7 +129,7 @@ public static class BuildShopScene
         var poseSr = poseGo.AddComponent<SpriteRenderer>();
         poseSr.sprite = LoadSprite("Assets/Art/customer-student.png");
         poseSr.sortingOrder = 4;
-        poseSr.sharedMaterial = _spriteMat;
+        poseSr.sharedMaterial = NewSpriteMaterial();
         poseGo.transform.position = counterPos.transform.position;
         poseGo.transform.localScale = Vector3.one * 0.34f;
         AddBubble(poseGo, "I need a fast charger!", 5);
@@ -273,27 +281,20 @@ public static class BuildShopScene
     /// renders null-material sprites MAGENTA in URP. An asset reference
     /// serializes reliably, so create it once and reuse it.
     /// </summary>
-    static Material GetOrCreateSpriteMaterial()
+    static Shader GetSpriteShader()
     {
-        const string matPath = "Assets/Art/SpriteUnlit.mat";
-        var existing = AssetDatabase.LoadAssetAtPath<Material>(matPath);
-        if (existing != null)
-        {
-            Debug.Log("BUILD_SHOP_SCENE reusing " + matPath + " shader=" + existing.shader.name);
-            return existing;
-        }
-        Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+        // Load via AssetDatabase: Shader.Find returns null for this package
+        // shader in batchmode, which used to leave every sprite magenta.
+        Shader shader = AssetDatabase.LoadAssetAtPath<Shader>("Packages/com.unity.render-pipelines.universal/Shaders/2D/Sprite-Unlit-Default.shader");
+        if (shader == null) shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
         if (shader == null) shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default");
         if (shader == null)
         {
             Debug.LogError("BUILD_SHOP_SCENE: no URP 2D sprite shader found, sprites will render magenta");
             return null;
         }
-        var mat = new Material(shader);
-        AssetDatabase.CreateAsset(mat, matPath);
-        AssetDatabase.SaveAssets();
-        Debug.Log("BUILD_SHOP_SCENE created " + matPath + " with shader " + shader.name);
-        return mat;
+        Debug.Log("BUILD_SHOP_SCENE sprite shader=" + shader.name);
+        return shader;
     }
 
     static void SetSpriteImport(string path)
