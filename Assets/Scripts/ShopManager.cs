@@ -42,11 +42,16 @@ public class ShopManager : MonoBehaviour
     public Text BannerText;
     public Text HintText;
 
-    // Pegboard positions (world): the 4 accessories sit on the accessory
-    // wall in shop-bg4, top row, evenly spaced. Measured from the art:
-    // pegboard spans world x 2.74..6.39, top row y ~1.57.
-    static readonly float[] ShelfX = { 3.2f, 4.2f, 5.2f, 6.2f };
-    const float ShelfY = 1.5f;
+    // Pegboard positions (world): the 4 accessories hang on EMPTY hooks
+    // of the pegboard in shop-bg5 (the 4 baked pouches already occupy
+    // the top row). Measured from the art: pegboard spans world
+    // x -1.08..3.26, top row y ~0.49, second row y ~-0.38. Runtime
+    // items sit on the second row so they never cover a baked pouch.
+    // (Layout only: no gameplay logic changed. Was shop-bg4's
+    // x 3.2..6.2, y 1.5, which would put the items over the video
+    // wall in the new background.)
+    static readonly float[] ShelfX = { -0.9f, -0.2f, 1.9f, 2.6f };
+    const float ShelfY = -0.38f;
     const float ShelfItemHeight = 0.85f;
 
     Customer _activeCustomer;
