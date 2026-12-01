@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -315,6 +316,7 @@ public class ShopManager : MonoBehaviour
     public void SpawnCustomer()
     {
         if (_dayEnded) return;
+        if (_storeOpen) { _spawnQueued = false; return; } // no new customers while buying stock
         if (_activeCustomer != null) return;
         _spawnQueued = false;
         if (NextCustomerButton != null) NextCustomerButton.interactable = false;
@@ -632,6 +634,9 @@ public class ShopManager : MonoBehaviour
     {
         _storeOpen = false;
         if (_storePanel != null) _storePanel.SetActive(false);
+        // Resume the customer flow if the shop is idle.
+        if (_activeCustomer == null && !_spawnQueued && !_dayEnded)
+            QueueNextCustomer(1f);
     }
 
     public void BuyStock(string id)
