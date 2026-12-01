@@ -12,6 +12,29 @@ public static class GameState
     public static int GoalCents = 90000;   // $900 -> Level 2
     public static int Reputation = 50;     // 0-100%
 
+    // Day economy (Phase 1): revenue from sales, expenses from stock
+    // purchases, rent charged once at End Day. All integer cents.
+    public static int DayRevenueCents = 0;
+    public static int DayExpensesCents = 0;  // stock purchases
+    public static int DayRentCents = 0;      // rent charged this day
+    public static int DayCustomersServed = 0;
+    public static int RentCents = 1000;      // $10.00/day rent
+
+    public static void ResetDay()
+    {
+        DayRevenueCents = 0;
+        DayExpensesCents = 0;
+        DayRentCents = 0;
+        DayCustomersServed = 0;
+    }
+
+    public static int TotalStock()
+    {
+        int n = 0;
+        foreach (string id in ItemOrder) n += Items[id].Stock;
+        return n;
+    }
+
     public static readonly Dictionary<string, ItemDef> Items = new Dictionary<string, ItemDef>
     {
         // buy cost / sell price from concept doc §7.1 (Stage 1 accessories)
@@ -25,9 +48,9 @@ public static class GameState
 
     public static string FormatMoney(int cents)
     {
-        int dollars = cents / 100;
-        int rem = cents % 100;
-        return "$" + dollars + "." + rem.ToString("00");
+        string sign = cents < 0 ? "-" : "";
+        int a = System.Math.Abs(cents);
+        return sign + "$" + (a / 100) + "." + (a % 100).ToString("00");
     }
 
     public class ItemDef

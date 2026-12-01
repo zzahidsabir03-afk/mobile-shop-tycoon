@@ -1829,6 +1829,10 @@ MonoBehaviour:
   CustomerStudentSprite: {fileID: 21300000, guid: 597fc06cde1eba3adabf4ea8f219e484, type: 3}
   CustomerUncleSprite: {fileID: 21300000, guid: ce77f59e3a747051dbfe398b9e6d8648, type: 3}
   CoinSprite: {fileID: 21300000, guid: 5ae7621bbd2bd64749de7df25209dc36, type: 3}
+  ItemChargerSprite: {fileID: 21300000, guid: a617e961abe2a02519feb9cccfc0f42a, type: 3}
+  ItemCableSprite: {fileID: 21300000, guid: 404fa4b2ba88338d6b101e077ba689b9, type: 3}
+  ItemCaseSprite: {fileID: 21300000, guid: 4174e07ee8dfc33aea4b8abdef0bd338, type: 3}
+  ItemEarbudsSprite: {fileID: 21300000, guid: efc2fb74d45a3c443af25375591e7cd8, type: 3}
   DoorPos: {fileID: 485814372}
   ShelfPos: {fileID: 923959210}
   CounterPos: {fileID: 1684773419}
