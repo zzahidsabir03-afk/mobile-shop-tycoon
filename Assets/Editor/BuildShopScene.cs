@@ -9,8 +9,11 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Builds Assets/Scenes/ShopScene.unity from scratch (Chapter 1, Scenes 1.1+1.2):
-/// shop interior, shopkeeper behind the counter, shelf stock on the counter,
-/// HUD top bar, Next Customer button. Run via:
+/// flagship-style shop interior (shop-bg3: hero screen + neat accessory grid,
+/// tree by the door), shopkeeper in navy polo standing BESIDE the counter on
+/// the floor, open table with 4 phones centre-left, freestanding glass case
+/// in the customer browsing area, bare low counter, HUD top bar,
+/// Next Customer button. Run via:
 ///   Unity -batchmode -executeMethod BuildShopScene.Build -quit -projectPath ...
 /// </summary>
 public static class BuildShopScene
@@ -63,44 +66,65 @@ public static class BuildShopScene
         // 2048x1152 at PPU 100 -> 20.48 x 11.52 units; scale 0.868 fits 17.78 x 10.
         var bgGo = new GameObject("Background");
         var bgSr = bgGo.AddComponent<SpriteRenderer>();
-        bgSr.sprite = LoadSprite("Assets/Art/shop-bg2.png");
+        bgSr.sprite = LoadSprite("Assets/Art/shop-bg3.png");
         bgSr.sortingOrder = 0;
         bgSr.sharedMaterial = NewSpriteMaterial();
         bgGo.transform.localScale = Vector3.one * 0.868f;
 
         // Counter-front strip (pixel-identical crop of the counter region
-        // of shop-bg2.png) layered ABOVE the shopkeeper so he looks like
-        // he stands behind it. Crop is x 720-1695, y 676-886 of the bg,
-        // whose counter top edge is level at y=676.
+        // of shop-bg3.png). Crop is x 1188-2048, y 762-1152 of the bg,
+        // whose counter top edge is level at y=762. The shopkeeper now
+        // stands BESIDE the counter, so the strip is only a depth layer,
+        // not an occlusion for him.
         var stripGo = new GameObject("CounterFront");
         stripGo.transform.SetParent(bgGo.transform);
-        stripGo.transform.localPosition = new Vector3(1.834f, -2.05f, 0f);
+        stripGo.transform.localPosition = new Vector3(5.940f, -3.810f, 0f);
         var stripSr = stripGo.AddComponent<SpriteRenderer>();
-        stripSr.sprite = LoadSprite("Assets/Art/counter-front3.png");
+        stripSr.sprite = LoadSprite("Assets/Art/counter-front4.png");
         stripSr.sortingOrder = 2;
         stripSr.sharedMaterial = NewSpriteMaterial();
 
-        // ---------- Shopkeeper (behind the counter) ----------
+        // ---------- Shopkeeper (BESIDE the counter, on the floor) ----------
+        // Navy polo, clean-shaven, per the flagship brief. He stands on the
+        // floor at the counter's left end (table side), fully visible, never
+        // hidden behind the counter. Scale 0.1852 matches the customers'
+        // drawn height (3.88 units); centre y -4.29 puts his head at the
+        // same height as a waiting customer's head.
         var keeperGo = new GameObject("Shopkeeper");
         var keeperSr = keeperGo.AddComponent<SpriteRenderer>();
         keeperSr.sprite = LoadSprite("Assets/Art/shopkeeper.png");
-        keeperSr.sortingOrder = 1;
+        keeperSr.sortingOrder = 4;
         keeperSr.sharedMaterial = NewSpriteMaterial();
-        keeperGo.transform.position = new Vector3(1.0f, -0.8f, 0f);
-        keeperGo.transform.localScale = Vector3.one * 0.36f;
+        keeperGo.transform.position = new Vector3(0.9f, -4.29f, 0f);
+        keeperGo.transform.localScale = Vector3.one * 0.1852f;
 
         // ---------- Glass display case (new mobiles) ----------
         // Freestanding in the middle of the shop floor, in the customer
         // browsing area. NEVER on the counter: the counter stays bare.
         // Case sprite is 1251x1030 (12.51 x 10.30 units at PPU 100);
-        // scale 0.24 -> 3.0 wide x 2.47 tall, bottom on the floor.
+        // scale 0.20 -> 2.50 wide x 2.06 tall, bottom on the floor.
+        // Moved right of the open table so the table owns the browse spot.
         var caseGo = new GameObject("GlassDisplayCase");
         var caseSr = caseGo.AddComponent<SpriteRenderer>();
         caseSr.sprite = LoadSprite("Assets/Art/glass-case.png");
         caseSr.sortingOrder = 3;
         caseSr.sharedMaterial = NewSpriteMaterial();
-        caseGo.transform.position = new Vector3(-3.0f, -3.65f, 0f);
-        caseGo.transform.localScale = Vector3.one * 0.24f;
+        caseGo.transform.position = new Vector3(-0.85f, -3.87f, 0f);
+        caseGo.transform.localScale = Vector3.one * 0.20f;
+
+        // ---------- Open table (hero phones, Xiaomi rule 13) ----------
+        // Light-wood table, 4 phones on slim stands with screens ON and a
+        // small blank white price tag in front of each. Centre-left of the
+        // floor, in front of the hero screen. Table sprite is 1920x1280
+        // (19.20 x 12.80 units at PPU 100); scale 0.3094 -> 5.00 wide
+        // x 2.97 tall, legs on the floor.
+        var tableGo = new GameObject("OpenTable");
+        var tableSr = tableGo.AddComponent<SpriteRenderer>();
+        tableSr.sprite = LoadSprite("Assets/Art/open-table.png");
+        tableSr.sortingOrder = 3;
+        tableSr.sharedMaterial = NewSpriteMaterial();
+        tableGo.transform.position = new Vector3(-4.0f, -3.27f, 0f);
+        tableGo.transform.localScale = Vector3.one * 0.3094f;
 
         // No shelf items on the counter any more (user rule: counter stays
         // bare). Stock still lives in GameState; the manager's shelf arrays
@@ -109,12 +133,14 @@ public static class BuildShopScene
         var shelfLabels = new TextMesh[0];
 
         // ---------- Place markers ----------
-        // Door is on the LEFT now (new background); the floor in front of
-        // it stays clear. Customers browse at the display case, then wait
-        // at the counter.
+        // Door is on the LEFT; the floor in front of it stays clear.
+        // Customers browse at the open table, then wait at the counter.
+        // CounterPos moved right (2.8) because the new background's
+        // counter starts at world x 1.42; the old 0.6 would put the
+        // customer in front of empty floor.
         var doorPos = Marker("DoorPos", -7.3f, -4.3f);
-        var shelfPos = Marker("ShelfPos", -3.0f, -4.3f);
-        var counterPos = Marker("CounterPos", 0.6f, -4.3f);
+        var shelfPos = Marker("ShelfPos", -4.0f, -4.3f);
+        var counterPos = Marker("CounterPos", 2.8f, -4.3f);
         var registerPos = Marker("RegisterPos", 3.3f, -0.65f);
 
         // ---------- Posed customer for the screenshot (removed at runtime) ----------
