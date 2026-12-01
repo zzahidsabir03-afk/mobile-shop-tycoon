@@ -9,11 +9,12 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Builds Assets/Scenes/ShopScene.unity from scratch (Chapter 1, Scenes 1.1+1.2):
-/// flagship-style shop interior (shop-bg3: hero screen + neat accessory grid,
-/// tree by the door), shopkeeper in navy polo standing BESIDE the counter on
-/// the floor, open table with 4 phones centre-left, freestanding glass case
-/// in the customer browsing area, bare low counter, HUD top bar,
-/// Next Customer button. Run via:
+/// flagship-style shop interior (shop-bg4: video wall WITH a generic phone,
+/// tree in a white planter by the door, neat accessory grid, MODEST low
+/// counter on the right), shopkeeper in navy polo standing BESIDE the
+/// counter on the floor, open table with 4 SMALL phones centre-left,
+/// freestanding glass case in the customer browsing area, bare low counter,
+/// HUD top bar, Next Customer button. Run via:
 ///   Unity -batchmode -executeMethod BuildShopScene.Build -quit -projectPath ...
 /// </summary>
 public static class BuildShopScene
@@ -66,65 +67,74 @@ public static class BuildShopScene
         // 2048x1152 at PPU 100 -> 20.48 x 11.52 units; scale 0.868 fits 17.78 x 10.
         var bgGo = new GameObject("Background");
         var bgSr = bgGo.AddComponent<SpriteRenderer>();
-        bgSr.sprite = LoadSprite("Assets/Art/shop-bg3.png");
+        bgSr.sprite = LoadSprite("Assets/Art/shop-bg4.png");
         bgSr.sortingOrder = 0;
         bgSr.sharedMaterial = NewSpriteMaterial();
         bgGo.transform.localScale = Vector3.one * 0.868f;
 
         // Counter-front strip (pixel-identical crop of the counter region
-        // of shop-bg3.png). Crop is x 1188-2048, y 762-1152 of the bg,
-        // whose counter top edge is level at y=762. The shopkeeper now
-        // stands BESIDE the counter, so the strip is only a depth layer,
-        // not an occlusion for him.
+        // of shop-bg4.png). Measured, not guessed: the counter in bg4 spans
+        // x 1645-2048, front-face top edge y=827 (crop x 1645-2048,
+        // y 827-1152). The bg3 strip was 860px wide and rendered as a
+        // GIANT wooden wall; this one is only 403px wide (19.7% of the
+        // image), a low modest counter like storyboard 1-1. Strip centre
+        // local ((1645+2048)/2-1024)/100=8.225, ((827+1152)/2-576)/100=-4.135.
         var stripGo = new GameObject("CounterFront");
         stripGo.transform.SetParent(bgGo.transform);
-        stripGo.transform.localPosition = new Vector3(5.940f, -3.810f, 0f);
+        stripGo.transform.localPosition = new Vector3(8.225f, -4.135f, 0f);
         var stripSr = stripGo.AddComponent<SpriteRenderer>();
-        stripSr.sprite = LoadSprite("Assets/Art/counter-front4.png");
+        stripSr.sprite = LoadSprite("Assets/Art/counter-front5.png");
         stripSr.sortingOrder = 2;
         stripSr.sharedMaterial = NewSpriteMaterial();
 
         // ---------- Shopkeeper (BESIDE the counter, on the floor) ----------
         // Navy polo, clean-shaven, per the flagship brief. He stands on the
-        // floor at the counter's left end (table side), fully visible, never
-        // hidden behind the counter. Scale 0.1852 matches the customers'
-        // drawn height (3.88 units); centre y -4.29 puts his head at the
-        // same height as a waiting customer's head.
+        // floor at the counter's left end, fully visible, never hidden
+        // behind the counter and never behind the customer. Scale 0.20
+        // (person 20.94 units * 0.20 = 4.19 tall, head at -2.06, a touch
+        // above the customer's head at -2.36); centre y -4.14 keeps his
+        // feet cut at the same place as the customers'. Position x 3.3
+        // clears the glass case (right edge 2.10) and the speech bubble
+        // (left edge 4.2). The bg3 version at scale 0.1852 / x 0.9 read
+        // as too small and half-hidden behind the customer.
         var keeperGo = new GameObject("Shopkeeper");
         var keeperSr = keeperGo.AddComponent<SpriteRenderer>();
         keeperSr.sprite = LoadSprite("Assets/Art/shopkeeper.png");
         keeperSr.sortingOrder = 4;
         keeperSr.sharedMaterial = NewSpriteMaterial();
-        keeperGo.transform.position = new Vector3(0.9f, -4.29f, 0f);
-        keeperGo.transform.localScale = Vector3.one * 0.1852f;
+        keeperGo.transform.position = new Vector3(3.3f, -4.14f, 0f);
+        keeperGo.transform.localScale = Vector3.one * 0.20f;
 
         // ---------- Glass display case (new mobiles) ----------
         // Freestanding in the middle of the shop floor, in the customer
         // browsing area. NEVER on the counter: the counter stays bare.
-        // Case sprite is 1251x1030 (12.51 x 10.30 units at PPU 100);
-        // scale 0.20 -> 2.50 wide x 2.06 tall, bottom on the floor.
-        // Moved right of the open table so the table owns the browse spot.
+        // Case sprite glass-case2.png is 1280x1920 portrait, bright
+        // interior, 5 colourful phones clearly visible (teal/orange top,
+        // purple/green/blue bottom). Drawn 9.26 x 17.04 units; scale 0.16
+        // -> 1.48 wide x 2.73 tall, bottom on the floor.
         var caseGo = new GameObject("GlassDisplayCase");
         var caseSr = caseGo.AddComponent<SpriteRenderer>();
-        caseSr.sprite = LoadSprite("Assets/Art/glass-case.png");
+        caseSr.sprite = LoadSprite("Assets/Art/glass-case2.png");
         caseSr.sortingOrder = 3;
         caseSr.sharedMaterial = NewSpriteMaterial();
-        caseGo.transform.position = new Vector3(-0.85f, -3.87f, 0f);
-        caseGo.transform.localScale = Vector3.one * 0.20f;
+        caseGo.transform.position = new Vector3(1.35f, -3.6f, 0f);
+        caseGo.transform.localScale = Vector3.one * 0.16f;
 
         // ---------- Open table (hero phones, Xiaomi rule 13) ----------
-        // Light-wood table, 4 phones on slim stands with screens ON and a
-        // small blank white price tag in front of each. Centre-left of the
-        // floor, in front of the hero screen. Table sprite is 1920x1280
-        // (19.20 x 12.80 units at PPU 100); scale 0.3094 -> 5.00 wide
-        // x 2.97 tall, legs on the floor.
+        // Light-wood table, 4 SMALL phones on slim stands with screens ON
+        // and a small blank white price tag in front of each. The old
+        // open-table.png phones were giant slabs; these are ~0.45 units
+        // tall (about 12% of a person, realistic). Sprite is 1920x1280;
+        // drawn content 16.19 x 7.95 units; scale 0.28 -> 4.53 wide x
+        // 2.23 tall. Centre (-1.7, -3.27) puts the legs on the floor and
+        // leaves the tree by the door (world x -5.15..-3.95) fully visible.
         var tableGo = new GameObject("OpenTable");
         var tableSr = tableGo.AddComponent<SpriteRenderer>();
-        tableSr.sprite = LoadSprite("Assets/Art/open-table.png");
+        tableSr.sprite = LoadSprite("Assets/Art/open-table2.png");
         tableSr.sortingOrder = 3;
         tableSr.sharedMaterial = NewSpriteMaterial();
-        tableGo.transform.position = new Vector3(-4.0f, -3.27f, 0f);
-        tableGo.transform.localScale = Vector3.one * 0.3094f;
+        tableGo.transform.position = new Vector3(-1.7f, -3.27f, 0f);
+        tableGo.transform.localScale = Vector3.one * 0.28f;
 
         // No shelf items on the counter any more (user rule: counter stays
         // bare). Stock still lives in GameState; the manager's shelf arrays
@@ -135,13 +145,15 @@ public static class BuildShopScene
         // ---------- Place markers ----------
         // Door is on the LEFT; the floor in front of it stays clear.
         // Customers browse at the open table, then wait at the counter.
-        // CounterPos moved right (2.8) because the new background's
-        // counter starts at world x 1.42; the old 0.6 would put the
-        // customer in front of empty floor.
+        // CounterPos moved right (6.3) because the new background's
+        // modest counter starts at world x 5.39; the customer stands in
+        // front of it, clear of the shopkeeper (right edge 3.91) and of
+        // the speech bubble (left edge 4.2). RegisterPos sits on the
+        // counter top surface (world y -1.81..-2.18).
         var doorPos = Marker("DoorPos", -7.3f, -4.3f);
-        var shelfPos = Marker("ShelfPos", -4.0f, -4.3f);
-        var counterPos = Marker("CounterPos", 2.8f, -4.3f);
-        var registerPos = Marker("RegisterPos", 3.3f, -0.65f);
+        var shelfPos = Marker("ShelfPos", -1.7f, -4.3f);
+        var counterPos = Marker("CounterPos", 6.3f, -4.3f);
+        var registerPos = Marker("RegisterPos", 6.3f, -1.85f);
 
         // ---------- Posed customer for the screenshot (removed at runtime) ----------
         var poseGo = new GameObject("PoseCustomer");
@@ -263,7 +275,10 @@ public static class BuildShopScene
     {
         var bubbleObj = new GameObject("Bubble");
         bubbleObj.transform.SetParent(parent.transform);
-        bubbleObj.transform.localPosition = new Vector3(0f, 2.7f, 0f);
+        // Bubble sits HIGH above the customer's head (local y 4.5, world
+        // y -2.77) so the text never crosses the shopkeeper, who stands
+        // left of the customer. The old 2.7 put the text across his chest.
+        bubbleObj.transform.localPosition = new Vector3(0f, 4.5f, 0f);
         var bubble = bubbleObj.AddComponent<TextMesh>();
         bubble.text = text;
         bubble.fontSize = 32;
