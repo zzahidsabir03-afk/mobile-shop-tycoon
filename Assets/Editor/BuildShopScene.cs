@@ -63,18 +63,20 @@ public static class BuildShopScene
         // 2048x1152 at PPU 100 -> 20.48 x 11.52 units; scale 0.868 fits 17.78 x 10.
         var bgGo = new GameObject("Background");
         var bgSr = bgGo.AddComponent<SpriteRenderer>();
-        bgSr.sprite = LoadSprite("Assets/Art/shop-bg.png");
+        bgSr.sprite = LoadSprite("Assets/Art/shop-bg2.png");
         bgSr.sortingOrder = 0;
         bgSr.sharedMaterial = NewSpriteMaterial();
         bgGo.transform.localScale = Vector3.one * 0.868f;
 
-        // Counter-front strip (pixel-identical copy of the counter region)
-        // layered ABOVE the shopkeeper so he looks like he stands behind it.
+        // Counter-front strip (pixel-identical crop of the counter region
+        // of shop-bg2.png) layered ABOVE the shopkeeper so he looks like
+        // he stands behind it. Crop is x 720-1695, y 676-886 of the bg,
+        // whose counter top edge is level at y=676.
         var stripGo = new GameObject("CounterFront");
         stripGo.transform.SetParent(bgGo.transform);
-        stripGo.transform.localPosition = new Vector3(1.835f, -2.29f, 0f);
+        stripGo.transform.localPosition = new Vector3(1.834f, -2.05f, 0f);
         var stripSr = stripGo.AddComponent<SpriteRenderer>();
-        stripSr.sprite = LoadSprite("Assets/Art/counter-front2.png");
+        stripSr.sprite = LoadSprite("Assets/Art/counter-front3.png");
         stripSr.sortingOrder = 2;
         stripSr.sharedMaterial = NewSpriteMaterial();
 
@@ -87,42 +89,33 @@ public static class BuildShopScene
         keeperGo.transform.position = new Vector3(1.0f, -0.8f, 0f);
         keeperGo.transform.localScale = Vector3.one * 0.36f;
 
-        // ---------- Shelf items on the counter ----------
-        string[] itemIds = GameState.ItemOrder;
-        string[] itemFiles = { "item-charger2.png", "item-cable2.png", "item-case2.png", "item-earbuds2.png" };
-        float[] itemX = { -3.6f, -2.7f, -1.8f, -0.9f };
-        var shelfObjects = new GameObject[itemIds.Length];
-        var shelfLabels = new TextMesh[itemIds.Length];
-        for (int i = 0; i < itemIds.Length; i++)
-        {
-            var itemGo = new GameObject("ShelfItem_" + itemIds[i]);
-            var sr = itemGo.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadSprite("Assets/Art/" + itemFiles[i]);
-            sr.sortingOrder = 3;
-            sr.sharedMaterial = NewSpriteMaterial();
-            itemGo.transform.position = new Vector3(itemX[i], -0.72f, 0f);
-            itemGo.transform.localScale = Vector3.one * 0.12f;
-            shelfObjects[i] = itemGo;
+        // ---------- Glass display case (new mobiles) ----------
+        // Freestanding in the middle of the shop floor, in the customer
+        // browsing area. NEVER on the counter: the counter stays bare.
+        // Case sprite is 1251x1030 (12.51 x 10.30 units at PPU 100);
+        // scale 0.24 -> 3.0 wide x 2.47 tall, bottom on the floor.
+        var caseGo = new GameObject("GlassDisplayCase");
+        var caseSr = caseGo.AddComponent<SpriteRenderer>();
+        caseSr.sprite = LoadSprite("Assets/Art/glass-case.png");
+        caseSr.sortingOrder = 3;
+        caseSr.sharedMaterial = NewSpriteMaterial();
+        caseGo.transform.position = new Vector3(-3.0f, -3.65f, 0f);
+        caseGo.transform.localScale = Vector3.one * 0.24f;
 
-            var labelGo = new GameObject("CountLabel");
-            labelGo.transform.SetParent(itemGo.transform);
-            labelGo.transform.localPosition = new Vector3(0f, 3.6f, 0f);
-            var label = labelGo.AddComponent<TextMesh>();
-            label.text = "x" + GameState.Items[itemIds[i]].Stock;
-            label.fontSize = 28;
-            label.characterSize = 0.09f;
-            label.anchor = TextAnchor.MiddleCenter;
-            label.alignment = TextAlignment.Center;
-            label.color = new Color(0.25f, 0.15f, 0.1f);
-            labelGo.GetComponent<MeshRenderer>().sortingOrder = 5;
-            shelfLabels[i] = label;
-        }
+        // No shelf items on the counter any more (user rule: counter stays
+        // bare). Stock still lives in GameState; the manager's shelf arrays
+        // are empty so UpdateShelfCounts() is a harmless no-op.
+        var shelfObjects = new GameObject[0];
+        var shelfLabels = new TextMesh[0];
 
         // ---------- Place markers ----------
-        var doorPos = Marker("DoorPos", 7.3f, -4.3f);
-        var shelfPos = Marker("ShelfPos", -5.8f, -4.3f);
+        // Door is on the LEFT now (new background); the floor in front of
+        // it stays clear. Customers browse at the display case, then wait
+        // at the counter.
+        var doorPos = Marker("DoorPos", -7.3f, -4.3f);
+        var shelfPos = Marker("ShelfPos", -3.0f, -4.3f);
         var counterPos = Marker("CounterPos", 0.6f, -4.3f);
-        var registerPos = Marker("RegisterPos", 3.3f, -0.9f);
+        var registerPos = Marker("RegisterPos", 3.3f, -0.65f);
 
         // ---------- Posed customer for the screenshot (removed at runtime) ----------
         var poseGo = new GameObject("PoseCustomer");
